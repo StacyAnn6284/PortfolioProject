@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, signal, Signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, Signal } from '@angular/core';
 import { Book } from './models/book-model';
 import { ProjectArrowComponent } from '../project-arrow/project-arrow';
 import { PenEditComponent } from 'core/UI/icons/pen-edit/pen-edit.component';
@@ -12,6 +12,7 @@ import { SearchIconComponent } from 'core/UI/icons/search/search.component';
 import { DeleteConfirmComponent } from 'core/components/delete-confirm/delete-confirm';
 import { ChevronLeftComponent } from 'core/UI/icons/chevron-left/chevron-left.component';
 import { StarRatingComponent } from 'core/components/star-rating/star-rating';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-book-list',
@@ -46,17 +47,18 @@ export class BookListComponent {
     queryFn: () => this.bookService.getAllBooks(this.statusFilter(), this.searchTerm()),
   }));
 
-  public bookList = computed(() => this.bookListQuery.data() ?? []);
+  public bookList = computed(() => this.bookListQuery.data());
+
 
   private readonly _bookDeleteMutation = injectMutation(() => ({
-    mutationFn: (id: number) => this.bookService.deleteBook(id).toPromise(),
+    mutationFn: (id: number) => firstValueFrom(this.bookService.deleteBook(id)),
     onSuccess: () => {
       this._queryClient.invalidateQueries({ queryKey: ['book-list'] });
     },
   }));
 
   private readonly _bookRatingUpdateMutation = injectMutation(() => ({
-    mutationFn: (target: Book) => this.bookService.editBook(target).toPromise(),
+    mutationFn: (target: Book) => firstValueFrom(this.bookService.editBook(target)),
     onSuccess: () => {
       this._queryClient.invalidateQueries({ queryKey: ['book-list'] });
     },

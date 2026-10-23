@@ -1,5 +1,5 @@
 export class Book {
-  id?: number = 0;
+  id: number | null = null;
   title: string = '';
   author: string = '';
   status?: string = '';
