@@ -1,0 +1,35 @@
+<div class="details-container">
+  <div class="period-block">
+    <h4>{{ daily().day.name }}</h4>
+    <p class="detailed">{{ daily().day.detailedForecast }}</p>
+  </div>
+
+  @if (daily().night; as night) {
+    <div class="period-block night-block">
+      <div class="night-header">
+        <h4>{{ night.name }}</h4>
+        <div class="night-meta">
+          <img [src]="night.icon" [alt]="night.shortForecast" class="night-icon" />
+          <span class="temp">{{ night.temperature }}°F</span>
+        </div>
+      </div>
+      <p class="short">{{ night.shortForecast }}</p>
+      <p class="detailed">{{ night.detailedForecast }}</p>
+    </div>
+  }
+
+  @if (dayHourly().length > 0) {
+    <div class="hourly-section">
+      <h4>Hourly Breakdown</h4>
+      <div class="hourly-strip">
+        @for (hour of dayHourly(); track hour.startTime) {
+          <div class="hour-card">
+            <span class="hour-time">{{ hour.startTime | date: 'shortTime' }}</span>
+            <img [src]="hour.icon" [alt]="hour.shortForecast" class="hour-icon" />
+            <span class="hour-temp">{{ hour.temperature }}°F</span>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

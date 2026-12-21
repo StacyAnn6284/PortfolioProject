@@ -5,42 +5,51 @@
     <input type="text" id="weatherLocation" placeholder="Location" formControlName="location" />
     <button type="submit">Search</button>
   </form>
-  @if (weatherLocation) {
-    <h2>Weather Details for {{ weatherLocation }}:</h2>
-    <div class="forecastPeriod-card current-card">
-      <div class="forecastPeriod-header">
-        <h3>Current Conditions</h3>
-        <span class="temp">{{ tempToF }}°F</span>
-      </div>
 
-      <div class="collapsed-row">
-        <span class="short">{{ currentWeather?.weather[0]?.description }}</span>
-      </div>
-    </div>
+  @if (weather.isLoading()) {
+    <p class="status-message">Loading weather data...</p>
+  } @else if (weather.hasError()) {
+    <p class="status-message error">Could not load weather for "{{ submittedLocation() }}".</p>
+  } @else if (submittedLocation()) {
+    <h2>Weather Details for {{ submittedLocation() }}:</h2>
 
-    @for (forecastPeriod of forecastPeriods; track $index; let i = $index) {
-      <div class="forecastPeriod-card" (click)="toggle(i)">
+    @if (weather.currentWeather(); as current) {
+      <div class="forecastPeriod-card current-card">
         <div class="forecastPeriod-header">
-          <h3>{{ forecastPeriod.name }}</h3>
-          <img [src]="forecastPeriod.icon" />
-          <span class="temp">{{ forecastPeriod.temperature }}°F</span>
+          <h3>Current Conditions</h3>
+          <span class="temp">{{ weather.tempToF() }}°F</span>
+        </div>
+        <div class="collapsed-row">
+          <span class="short">{{ current.weather[0]?.description }}</span>
+        </div>
+      </div>
+    }
+
+    @for (entry of weather.dailyForecasts(); track entry.dateKey) {
+      <div class="forecastPeriod-card" (click)="toggle(entry.dateKey)">
+        <div class="forecastPeriod-header">
+          <h3>{{ entry.day.name }}</h3>
+          <img [src]="entry.day.icon" [alt]="entry.day.shortForecast" />
+          <span class="temp">{{ entry.day.temperature }}°F</span>
         </div>
 
-        @if (!expanded[i]) {
+        @if (expandedDateKey() !== entry.dateKey) {
           <div class="collapsed-row">
-            <span class="short">{{ forecastPeriod.shortForecast }}</span>
+            <span class="short">{{ entry.day.shortForecast }}</span>
             <span class="hint">click to expand</span>
           </div>
-        }
-        @if (expanded[i]) {
-          <div class="forecastPeriod-details">
-            <p class="detailed">{{ forecastPeriod.detailedForecast }}</p>
-          </div>
+        } @else {
+          <app-details-view
+            [daily]="entry"
+            [allHourly]="weather.hourlyPeriods()"
+            [isLoadingHourly]="weather.isHourlyLoading()"
+          />
         }
       </div>
     }
   }
 </div>
+
 <footer class="attribution">
   <p>
     Weather data © <a href="https://www.weather.gov" target="_blank">National Weather Service</a>.

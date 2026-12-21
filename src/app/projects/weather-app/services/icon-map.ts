@@ -32,3 +32,10 @@ export const NWS_ICON_MAP: Record<string, string> = {
   hot: 'day_clear.png',
   cold: 'day_clear.png',
 };
+
+export const NIGHT_VARIANTS: Record<string, string> = {
+  'day_clear.png': 'night_clear.png',
+  'day_partial_cloud.png': 'night_partial_cloud.png',
+  'day_rain_thunder.png': 'night_rain_thunder.png',
+  'day_snow.png': 'night_snow.png',
+};
