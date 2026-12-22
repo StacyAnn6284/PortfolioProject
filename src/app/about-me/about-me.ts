@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { Meta, Title } from '@angular/platform-browser';
 import { PhotoSlider } from 'app/photo-slider/photo-slider';
 import { Slide } from 'app/photo-slider/photo-slider.model';
 
@@ -15,7 +16,17 @@ export class AboutMe {
   ngOnInit() {
     this.updateWidth();
     window.addEventListener('resize', () => this.updateWidth());
+    this.title.setTitle('Stacy Crampton | Software Developer Portfolio');
+    this.meta.updateTag({
+      name: 'description',
+      content: `Explore Stacy Crampton's software development portfolio featuring projects built with Angular, TypeScript, JavaScript, and modern web technologies. Learn more about my experience and development skills.`,
+    });
   }
+
+  constructor(
+    private title: Title,
+    private meta: Meta,
+  ) {}
 
   updateWidth() {
     this.isMobile = window.innerWidth < 700;
